@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LastSecond — RPG-трекер</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='premium.css') }}">
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark">✦</span><span>LastSecond</span></div>
+
+            <div class="user-mini">
+                <div class="avatar" id="sidebarAvatar">П</div>
+                <div>
+                    <strong id="sidebarName">Путник</strong>
+                    <small id="sidebarTitle">Новичок</small>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-link active" data-tab="tasks"><span>▦</span> Задания</button>
+                <button class="nav-link" data-tab="notebook"><span>☷</span> Список заданий</button>
+                <button class="nav-link" data-tab="shop"><span>♜</span> Магазин</button>
+                <button class="nav-link nav-gem" data-tab="premium"><span>💎</span><em id="navPremiumLabel">Лунная лавка</em></button>
+                <button class="nav-link" data-tab="inventory"><span>▣</span> Инвентарь <i
+                        id="inventoryCount">0</i></button>
+                <button class="nav-link" data-tab="achievements"><span>★</span> Достижения <i
+                        id="achCount">0</i></button>
+                <button class="nav-link" data-tab="profile"><span>◉</span> Профиль</button>
+                <button class="nav-link" data-tab="titles"><span>♛</span> Титулы</button>
+                <button class="nav-link" data-tab="settings"><span>⚙</span> Настройки</button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="tip-box">
+                    <span>✧ Совет дня</span>
+                    <p>Большие достижения начинаются с маленьких шагов.</p>
+                </div>
+                <small>LastSecond v1.0 · Серверное сохранение</small>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow" id="todayLabel">ТВОЁ ПРИКЛЮЧЕНИЕ</p>
+                    <h1 id="pageTitle">Ежедневные задания</h1>
+                </div>
+
+                <div class="top-stats">
+                    <button class="gift-btn hidden" id="giftBtn" title="Ежедневный подарок">🎁</button>
+                    <button class="currency gem-pill" id="gemPill" type="button" title="Лунные кристаллы">
+                        <span>💎</span>
+                        <strong id="headerGems">0</strong>
+                    </button>
+                    <div class="currency">
+                        <span>◈</span>
+                        <strong id="headerCoins">0</strong>
+                        <small>монет</small>
+                    </div>
+                    <div class="level-pill">
+                        <span>УР.</span>
+                        <strong id="headerLevel">1</strong>
+                    </div>
+                </div>
+            </header>
+
+            <section class="tab-panel active" id="tab-tasks">
+                <div class="hero-card">
+                    <div class="hero-copy">
+                        <span class="tag">ТВОЙ ПУТЬ НАЧИНАЕТСЯ</span>
+                        <h2>Каждый день —<br><em>новое приключение.</em></h2>
+                        <p class="daily-quote" id="dailyQuote">Уважай своё время — выполняй сегодня то, что
+                            запланировал.</p>
+                    </div>
+
+                    <div class="hero-orb">
+                        <div class="orb-inner">✦</div>
+                        <span class="orb-ring ring-one"></span>
+                        <span class="orb-ring ring-two"></span>
+                    </div>
+
+                    <div class="hero-level">
+                        <div class="level-line">
+                            <span id="heroLevelText">Уровень 1</span>
+                            <span id="heroExpText">0 / 200 EXP</span>
+                        </div>
+                        <div class="progress">
+                            <div id="heroExpBar" class="progress-fill"></div>
+                        </div>
+                        <small id="heroTitle">Новичок</small>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <div>
+                        
+                        <h2>Твои задания <span class="counter" id="taskCounter">0</span></h2>
+                    </div>
+                    <button class="primary-btn" id="openTaskForm">＋ Новое задание</button>
+                </div>
+
+                <div class="limit-track">
+                    <div>
+                        <span id="coinLimitLabel">Дневной лимит монет</span>
+                        <strong id="limitText">0 из 1500</strong>
+                    </div>
+                    <div class="progress">
+                        <div id="limitBar" class="progress-fill gold"></div>
+                    </div>
+                </div>
+
+                <div id="taskForm" class="panel form-panel hidden">
+                    <div class="form-heading">
+                        <div>
+                            <h3>Новое задание</h3>
+                            <p>Выбери испытание и время на его выполнение</p>
+                        </div>
+                        <button class="icon-btn" id="closeTaskForm">✕</button>
+                    </div>
+
+                    <form id="createTaskForm">
+                        <label>
+                            Название задания
+                            <input id="taskName" maxlength="60" placeholder="Например, прочитать 10 страниц" required>
+                        </label>
+
+                        <div class="form-grid">
+                            <label>
+                                Сложность
+                                <select id="taskDifficulty">
+                                    <option value="easy">Лёгкое</option>
+                                    <option value="hard">Сложное</option>
+                                </select>
+                            </label>
+
+                            <label>
+                                Время на выполнение
+                                <select id="taskDuration">
+                                    <option value="10">10 минут</option>
+                                    <option value="15">15 минут</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <p class="hint" id="durationHint">Лёгкое задание: от 10 до 15 минут.</p>
+
+                        <div class="form-actions">
+                            <button type="button" class="secondary-btn" id="cancelTask">Отмена</button>
+                            <button class="primary-btn" type="submit">Начать задание</button>
+                        </div>
+                    </form>
+                </div>
+
+                <details class="preset-panel">
+                    <summary>
+                        <span>
+                            <strong>Не знаешь, что выполнить?</strong>
+                            <small>Выбери одно из 15 готовых заданий</small>
+                        </span>
+                        <span class="preset-summary-icon">＋</span>
+                    </summary>
+                    <div class="preset-content">
+                        <div id="presetTasks"></div>
+                    </div>
+                </details>
+
+                <div id="taskList" class="task-grid"></div>
+
+                <div id="emptyTasks" class="empty-state">
+                    <div class="empty-icon">✧</div>
+                    <h3>Пока нет заданий</h3>
+                    <p>Создай первое задание и начни собирать награды.</p>
+                    <button class="secondary-btn" id="emptyCreate">Создать задание</button>
+                </div>
+
+                <div class="section-heading active-heading">
+                    <div>
+                        <p class="eyebrow">ТВОИ УСИЛЕНИЯ</p>
+                        <h2 id="activeEffectsTitle">Активные эффекты</h2>
+                    </div>
+                </div>
+
+                <div id="activeEffects" class="effects-grid">
+                    <div class="muted-card" id="noEffectsText">Пока нет активных эффектов</div>
+                </div>
+            </section>
+
+            <section class="tab-panel" id="tab-notebook">
+
+                <div class="section-intro">
+                    <p class="eyebrow">ТВОИ ЛИЧНЫЕ ЦЕЛИ</p>
+                    <h2>Список заданий</h2>
+                    <p>Записывай свои цели, следи за выполнением и сохраняй результаты.</p>
+                </div>
+
+                <!-- Кнопка создания задания -->
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">ТВОЙ ПЛАН</p>
+                        <h2>Мой блокнот</h2>
+                    </div>
+
+                    <button class="primary-btn" id="openNotebookForm">
+                        ＋ Добавить задание
+                    </button>
+                </div>
+
+                <!-- Форма создания задания -->
+                <div id="notebookForm" class="panel form-panel hidden">
+
+                    <div class="form-heading">
+                        <div>
+                            <h3 id="notebookFormTitle">Новое задание</h3>
+                            <p>Заполни информацию о своей цели.</p>
+                        </div>
+
+                        <button class="icon-btn" id="closeNotebookForm">✕</button>
+                    </div>
+
+                    <form id="createNotebookForm">
+
+                        <label>
+                            Название задания
+                            <input id="notebookName" maxlength="100" placeholder="Например, изучить Python" required>
+                        </label>
+
+                        <label>
+                            Цель задания
+                            <input id="notebookGoal" maxlength="300" placeholder="Например, изучить циклы и функции"
+                                required>
+                        </label>
+
+                        <label>
+                            Описание
+                            <textarea id="notebookDescription" maxlength="2000" rows="4"
+                                placeholder="Подробно опиши, что нужно сделать..."></textarea>
+                        </label>
+
+                        <div class="form-actions">
+                            <button type="button" class="secondary-btn" id="cancelNotebookForm">
+                                Отмена
+                            </button>
+
+                            <button type="submit" class="primary-btn">
+                                Сохранить задание
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+
+                <!-- Фильтры заданий -->
+                <div class="shop-filters" id="notebookFilters">
+
+                    <button class="filter-btn active" data-notebook-filter="all">
+                        Все
+                    </button>
+
+                    <button class="filter-btn" data-notebook-filter="not_done">
+                        ✕ Не сделано
+                    </button>
+
+                    <button class="filter-btn" data-notebook-filter="in_progress">
+                        ◷ В процессе
+                    </button>
+
+                    <button class="filter-btn" data-notebook-filter="done">
+                        ✓ Сделано
+                    </button>
+
+                </div>
+
+                <!-- Список заданий -->
+                <div id="notebookBook" class="notebook-book">
+                    <div id="notebookTaskList" class="notebook-pages"></div>
+                    <span class="page-num page-num-left" id="pageNumLeft"></span>
+                    <span class="page-num page-num-right" id="pageNumRight"></span>
+                </div>
+
+                <div id="notebookNav" class="notebook-nav">
+                    <button class="secondary-btn" id="notebookPrev">‹ Назад</button>
+                    <span id="notebookSpreadLabel">Разворот 1 из 1</span>
+                    <button class="secondary-btn" id="notebookNext">Вперёд ›</button>
+                </div>
+
+                <!-- Пустой список -->
+                <div id="emptyNotebook" class="empty-state">
+                    <div class="empty-icon">☷</div>
+                    <h3>Твой блокнот пока пуст</h3>
+                    <p>Добавь первое задание и начни двигаться к своей цели.</p>
+
+                    <button class="secondary-btn" id="emptyNotebookCreate">
+                        Создать задание
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- Окно Review -->
+            <div id="reviewModal" class="modal hidden">
+
+                <div class="modal-backdrop"></div>
+
+                <div class="modal-card">
+
+                    <button class="icon-btn modal-close" id="closeReview">✕</button>
+
+                    <p class="eyebrow">ТВОИ РЕЗУЛЬТАТЫ</p>
+                    <h2>Review</h2>
+
+                    <p id="reviewTaskName"></p>
+
+                    <label>
+                        Что ты успел сделать?
+                        <textarea id="reviewText" rows="7" maxlength="5000"
+                            placeholder="Опиши свои результаты, достижения и то, что осталось..."></textarea>
+                    </label>
+
+                    <div class="form-actions">
+                        <button class="secondary-btn" id="cancelReview">
+                            Отмена
+                        </button>
+
+                        <button class="primary-btn" id="saveReview">
+                            Сохранить Review
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <section class="tab-panel" id="tab-shop">
+                <div class="section-intro">
+                    <p class="eyebrow">ТОРГОВАЯ ГИЛЬДИЯ</p>
+                    <h2>Магазин предметов</h2>
+                    <p>Обменивай монеты на полезные предметы для своего приключения.</p>
+                </div>
+
+                <div class="shop-filters" id="shopFilters">
+                    <button class="filter-btn active" data-filter="all">Все предметы</button>
+                    <button class="filter-btn" data-filter="potion">Зелья</button>
+                    <button class="filter-btn" data-filter="artifact">Артефакты</button>
+                    <button class="filter-btn" data-filter="chest">Сундуки</button>
+                    <button class="filter-btn" data-filter="boost">Усилители</button>
+                </div>
+
+                <div id="shopGrid" class="item-grid"></div>
+
+                <div class="section-heading theme-shop-heading">
+                    <div>
+                        <p class="eyebrow">КОЛЛЕКЦИЯ ОФОРМЛЕНИЯ</p>
+                        <h2>Темы сайта</h2>
+                    </div>
+                    <span class="theme-shop-note">Покупай и меняй атмосферу</span>
+                </div>
+                <div id="themeShopGrid" class="theme-shop-grid"></div>
+            </section>
+
+            <section class="tab-panel" id="tab-premium">
+                <div id="premiumRoot"></div>
+            </section>
+
+            <section class="tab-panel" id="tab-inventory">
+                <div class="section-intro">
+                    <p class="eyebrow">ТВОИ ПРИПАСЫ</p>
+                    <h2>Инвентарь</h2>
+                    <p>Используй расходуемые предметы и экипируй найденные артефакты.</p>
+                </div>
+
+                <div class="inventory-slots">
+                    <div><span>СЛОТ АРТЕФАКТА I</span><strong id="slotOne">Пусто</strong></div>
+                    <div><span>СЛОТ АРТЕФАКТА II</span><strong id="slotTwo">Пусто</strong></div>
+                    <div><span>СЛОТ АРТЕФАКТА III</span><strong id="slotThree">Пусто</strong></div>
+                </div>
+
+                <div id="inventoryGrid" class="item-grid"></div>
+
+                <div id="emptyInventory" class="empty-state">
+                    <div class="empty-icon">▣</div>
+                    <h3>Инвентарь пуст</h3>
+                    <p>Загляни в магазин, чтобы подготовиться к новым испытаниям.</p>
+                    <button class="secondary-btn" data-go="shop">Открыть магазин</button>
+                </div>
+            </section>
+
+            <section class="tab-panel" id="tab-achievements">
+                <div class="section-intro">
+                    <p class="eyebrow" id="achEyebrow">ТВОЙ ПУТЬ</p>
+                    <h2 id="achTitle">Достижения</h2>
+                    <p id="achIntro"></p>
+                </div>
+
+                <div class="ach-summary panel">
+                    <div class="ach-ring" id="achRing"><span id="achRingText">0%</span></div>
+
+                    <div class="ach-summary-text">
+                        <small id="achSummaryLabel">Открыто</small>
+                        <div><strong id="achSummaryNumber">0</strong> <em id="achSummaryTotal">из 30</em></div>
+                    </div>
+
+                    <div class="ach-diff-stats">
+                        <div id="achDiff-easy" class="diff-easy"><b>0 / 0</b><span>Лёгкое</span></div>
+                        <div id="achDiff-medium" class="diff-medium"><b>0 / 0</b><span>Среднее</span></div>
+                        <div id="achDiff-hard" class="diff-hard"><b>0 / 0</b><span>Сложное</span></div>
+                    </div>
+                </div>
+
+                <div class="shop-filters" id="achFilters">
+                    <button class="filter-btn active" data-ach-filter="all">Все</button>
+                    <button class="filter-btn" data-ach-filter="easy">Лёгкие</button>
+                    <button class="filter-btn" data-ach-filter="medium">Средние</button>
+                    <button class="filter-btn" data-ach-filter="hard">Сложные</button>
+                    <button class="filter-btn" data-ach-filter="done">Получены</button>
+                </div>
+
+                <div id="achGrid" class="ach-grid"></div>
+            </section>
+
+            <section class="tab-panel" id="tab-profile">
+                <div class="section-intro">
+                    <p class="eyebrow">ПЕРСОНАЖ</p>
+                    <h2>Профиль героя</h2>
+                    <p>Твоя статистика и достижения в одном месте.</p>
+                </div>
+
+                <div class="profile-card panel">
+                    <div class="profile-avatar" id="profileAvatar">П</div>
+
+                    <div class="profile-info">
+                        <h2 id="profileName">Путник</h2>
+                        <p id="profileTitle">Новичок</p>
+
+                        <div class="profile-edit">
+                            <input id="nameInput" maxlength="20" placeholder="Имя героя">
+                            <button class="secondary-btn" id="saveName">Сохранить имя</button>
+                        </div>
+                    </div>
+
+                    <div class="profile-level">
+                        <span>УРОВЕНЬ</span>
+                        <strong id="profileLevel">1</strong>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card"><span>◈ Монеты</span><strong id="profileCoins">0</strong></div>
+                    <div class="stat-card"><span>✧ Всего EXP</span><strong id="profileTotalExp">0</strong></div>
+                    <div class="stat-card"><span>✓ Выполнено</span><strong id="profileCompleted">0</strong></div>
+                    <div class="stat-card"><span>♛ Открыто титулов</span><strong id="profileTitles">1</strong></div>
+                </div>
+
+                <div class="panel profile-progress">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">ПРОГРЕСС</p>
+                            <h3>Следующий уровень</h3>
+                        </div>
+                        <strong id="profileExpText">0 / 200 EXP</strong>
+                    </div>
+
+                    <div class="progress">
+                        <div id="profileExpBar" class="progress-fill"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab-panel" id="tab-titles">
+                <div class="section-intro">
+                    <p class="eyebrow">ПУТЬ ГЕРОЯ</p>
+                    <h2>Коллекция титулов</h2>
+                    <p>Новые титулы открываются с каждым уровнем. Выбери тот, который отражает твой путь.</p>
+                </div>
+
+                <div id="titlesGrid" class="titles-grid"></div>
+            </section>
+
+            <section class="tab-panel" id="tab-settings">
+                <div class="section-intro">
+                    <p class="eyebrow">ВНЕШНИЙ ВИД</p>
+                    <h2>Настройка интерфейса</h2>
+                    <p>Выбери оформление и шрифт. Настройки сохраняются автоматически.</p>
+                </div>
+
+                <div class="panel settings-panel">
+                    <div class="settings-group">
+                        <h3>Цветовая тема</h3>
+                        <p>Меняет фон, панели, карточки, кнопки и акценты всего сайта.</p>
+
+                        <div class="theme-options">
+                            <label class="theme-option">
+                                <input type="radio" name="themeChoice" value="sakura">
+                                <span class="theme-preview sakura-preview"></span>
+                                <strong>Сакура</strong>
+                                <small>Розовый · золото</small>
+                            </label>
+
+                            
+
+                            
+
+                            <label class="theme-option">
+                                <input type="radio" name="themeChoice" value="sunset">
+                                <span class="theme-preview sunset-preview"></span>
+                                <strong>Закат</strong>
+                                <small>Оранжевый · янтарь</small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Язык интерфейса</h3>
+                        <p>Все основные надписи интерфейса будут переключаться на выбранный язык.</p>
+                        <label class="font-label" for="languageChoice">Язык сайта</label>
+                        <select id="languageChoice" class="settings-select">
+                            <option value="ru">Русский</option>
+                            <option value="uz">O‘zbekcha</option>
+                            <option value="en">English</option>
+                            <option value="it">Italiano</option>
+                            <option value="pt">Português</option>
+                            <option value="tg">Тоҷикӣ</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Мои темы</h3>
+                        <p>Выбирай только те темы, которые уже открыты в магазине.</p>
+                        <label class="font-label" for="ownedThemeChoice">Активная тема</label>
+                        <select id="ownedThemeChoice" class="settings-select"></select>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Шрифт сайта</h3>
+                        <p>Выбери один из доступных системных шрифтов.</p>
+
+                        <label class="font-label" for="fontChoice">Стиль текста</label>
+
+                        <select id="fontChoice" class="settings-select">
+                            <option value="modern">Modern — Arial</option>
+                            <option value="classic">Classic — Georgia</option>
+                            <option value="rounded">Rounded — Trebuchet MS</option>
+                            <option value="clean">Clean — Verdana</option>
+                            <option value="mono">Mono — Courier New</option>
+                            <option value="system">System — системный</option>
+                            <option value="dm">DM Sans</option>
+                            <option value="manrope">Manrope</option>
+                            <option value="lato">Lato</option>
+                            <option value="verdana">Verdana</option>
+                            <option value="tahoma">Tahoma</option>
+                            <option value="palatino">Palatino — книжный</option>
+                            <option value="garamond">Garamond — классический</option>
+                            <option value="impact">Impact — выразительный</option>
+                            <option value="consolas">Consolas — технический</option>
+                        </select>
+
+                        <div class="font-sample" id="fontSample">Твой путь начинается здесь — LastSecond 123</div>
+                    </div>
+
+                    <button class="secondary-btn" id="resetAppearance">Сбросить оформление</button>
+                </div>
+            </section>
+
+            <footer>LastSecond <span>·</span> Твой прогресс сохраняется на сервере</footer>
+        </main>
+    </div>
+
+    <div id="focusMode" class="focus-mode hidden">
+        <div class="focus-topline"><span>LASTSECOND · FOCUS</span><button class="secondary-btn" id="exitFocus">Выйти из режима фокуса</button></div>
+        <div class="focus-center">
+            <div class="focus-mascot" id="focusMascot">🐼</div>
+            <p class="focus-caption">ТВОЁ ВРЕМЯ ПРИНАДЛЕЖИТ ТЕБЕ</p>
+            <h1 id="focusTaskName">Задание</h1>
+            <div class="focus-clock" id="focusClock">10:00</div>
+            <p class="focus-subtitle">Один шаг за раз. Не торопись — просто продолжай.</p>
+            <div class="focus-sound-row">
+                <label for="focusSound">Фоновый звук</label>
+                <select id="focusSound" class="settings-select">
+                    <option value="rain">Дождь</option>
+                    <option value="fire">Камин</option>
+                    <option value="lofi">Лоу-фай</option>
+                    <option value="clock">Тиканье часов</option>
+                    <option value="off">Без звука</option>
+                </select>
+                <button class="secondary-btn" id="focusSoundToggle">Звук: выкл.</button>
+            </div>
+        </div>
+        <div class="focus-bottom">✦ LASTSECOND · СОСРЕДОТОЧЬСЯ НА СВОЁМ ПУТИ ✦</div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div id="rewardModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card reward-card">
+            <button class="icon-btn modal-close" id="closeReward">✕</button>
+            <div class="reward-spark">✦</div>
+            <p class="eyebrow">ЗАДАНИЕ ЗАВЕРШЕНО</p>
+            <h2>Награда получена!</h2>
+
+            <div class="reward-values">
+                <div><span>◈</span><strong id="rewardCoins">0</strong><small>монет</small></div>
+                <div><span>✧</span><strong id="rewardExp">0</strong><small>опыта</small></div>
+            </div>
+
+            <div id="rewardBreakdown" class="reward-breakdown"></div>
+            <button class="primary-btn" id="rewardOk">Отлично!</button>
+        </div>
+    </div>
+
+    <div id="chestModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card chest-card">
+            <div class="chest-animation">▣</div>
+            <p class="eyebrow">СОДЕРЖИМОЕ СУНДУКА</p>
+            <h2>Сокровище найдено!</h2>
+            <div id="chestResult"></div>
+            <button class="primary-btn" id="chestOk">Забрать награду</button>
+        </div>
+    </div>
+
+    <div id="achPopups" class="ach-popups"></div>
+
+    <div id="giftModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card gift-card">
+            <button class="icon-btn modal-close" id="closeGift">✕</button>
+            <p class="eyebrow" id="giftEyebrow">ЕЖЕДНЕВНЫЙ ПОДАРОК</p>
+            <h2 id="giftTitle">Тебя ждёт подарок!</h2>
+
+            <div class="gift-stage">
+                <div class="gift-glow"></div>
+                <div class="gift-box" id="giftBox">🎁</div>
+                <div class="gift-burst" id="giftBurst"></div>
+            </div>
+
+            <p class="gift-sub" id="giftSub"></p>
+            <div id="giftRewards" class="gift-rewards hidden"></div>
+            <button class="primary-btn" id="giftOpen">Открыть подарок</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="{{ url_for('static', filename='premium.js') }}"></script>
+    <script src="{{ url_for('static', filename='achievements_i18n.js') }}"></script>
+    <script src="{{ url_for('static', filename='achievements.js') }}"></script>
+    <script src="{{ url_for('static', filename='i18n_ui.js') }}"></script>
+</body>
+
+</html>
